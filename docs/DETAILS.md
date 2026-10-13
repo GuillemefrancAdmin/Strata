@@ -1122,6 +1122,7 @@ first-token, prompt/output tokens and engine decode timing are shown separately.
 `GET /api/requests` returns compact summaries; `GET /api/requests?id=<id>` returns one retained request.
 Both use the existing API-key check. The monitor retains the newest **100 requests in memory** until restart,
 with **262,144 characters per input/output/reasoning/response field** and visible truncation flags. The actual API
-responses are unaffected. Headers are not recorded, and the monitor key is kept in this tab's session storage.
+responses are unaffected. Headers are not recorded, and the monitor shares the web app's key, kept in this browser's local storage
+for the next visit (clear the site data to remove it).
 Treat request history as sensitive input/output when exposing Strata on a network: set an API key as above.
 The page uses relative URLs and works through the existing host binding or a reverse proxy.
