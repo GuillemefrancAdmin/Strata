@@ -1,0 +1,43 @@
+# Strata on ONE RTX 5060 Ti (card 0) in Docker Desktop: Qwen3.8-Flash-Next IQ3_S, 64K context,
+# pictures read on the processor. The same choices as the native preset "1x5060Ti".
+#
+#   docker compose up -d            # start (from this folder)
+#   docker compose logs -f          # watch it load
+#   docker compose down             # stop (the model unloads; the volume stays)
+#
+# The model, the prepared pack and the draft layer were copied once into the volume "strata-data"
+# (Strata-data/models/IQ3_S, packs/iq3_s, mtp/rt), so nothing is downloaded and reads are fast.
+# The API key is in .env next to this file (not in git).
+name: strata-1x5060ti
+services:
+  strata:
+    image: ghcr.io/niko1221/strata:0.2.7-cuda13
+    container_name: strata
+    restart: unless-stopped
+    ports:
+      - "${STRATA_BIND:-127.0.0.1}:${STRATA_PORT:-8080}:8080"   # 0.0.0.0 in .env = reachable from your network
+    environment:
+      FAMILY: qwen
+      MODEL: IQ3_S
+      CONTEXT: 64k
+      VISION: cpu
+      TUNE: skip
+      GPUS: "0"                      # only the first card
+      PRESET: 1x5060ti
+      API_KEY: ${API_KEY:?set API_KEY in .env}
+    volumes:
+      - strata-data:/data
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0"]      # give the container only card 0
+              capabilities: [gpu]
+    ulimits:
+      memlock: { soft: -1, hard: -1 }
+    shm_size: 2gb
+    stop_grace_period: 2m
+volumes:
+  strata-data:
+    name: strata-data
