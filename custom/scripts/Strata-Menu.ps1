@@ -1,16 +1,18 @@
 # Strata launcher menu: start the installed model on this PC only, start it for other devices (Tailscale) with an
 # API key, or run setup from the start.
-# Run it with:  powershell -NoProfile -ExecutionPolicy Bypass -File .\Strata-Menu.ps1
+# Run it with:  powershell -NoProfile -ExecutionPolicy Bypass -File .\custom\scripts\Strata-Menu.ps1
 #
 # The API key is kept outside the Strata folder (so it never ends up in git): %APPDATA%\Strata\api-key.txt
 # It is created on the first public start; delete the file to get a new key on the next one.
 
-$startHere = Join-Path $PSScriptRoot "START-HERE.bat"
+# This file is in custom\scripts: the Strata folder is two levels up.
+$strataRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
+$startHere = Join-Path $strataRoot "START-HERE.bat"
 $keyFile = Join-Path $env:APPDATA "Strata\api-key.txt"
 $port = 8080
 
 if (-not (Test-Path $startHere)) {
-    Write-Host "START-HERE.bat was not found in $PSScriptRoot" -ForegroundColor Red
+    Write-Host "START-HERE.bat was not found in $strataRoot" -ForegroundColor Red
     Read-Host "Press Enter to close"
     exit 1
 }
